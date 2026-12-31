@@ -9,7 +9,7 @@ from evaluation import benchmark_retrieval, regression_diagnostics
 
 st.set_page_config(page_title='Music Intelligence Lab',page_icon='🎧',layout='wide')
 st.markdown("""<style>
-.block-container{max-width:1440px;padding-top:2.2rem;padding-bottom:4rem}
+.block-container{max-width:1440px;padding-top:3.75rem;padding-bottom:4rem}
 [data-testid="stSidebar"] [data-testid="stRadio"] label{padding:.36rem .5rem;border-radius:8px;transition:background .15s}
 [data-testid="stSidebar"] [data-testid="stRadio"] label:hover{background:#273344}
 [data-testid="stMetric"]{min-height:110px}
@@ -18,7 +18,7 @@ st.markdown("""<style>
 [data-testid="stPlotlyChart"]{background:#171e29;border:1px solid #293646;border-radius:14px;padding:8px}
 [data-testid="stDownloadButton"] button{border-radius:9px;background:#243a39;border-color:#36665d}
 [data-testid="stCaptionContainer"]{line-height:1.5}
-@media(max-width:700px){.block-container{padding-top:1.5rem}.stPlotlyChart{padding:2px}}
+@media(max-width:700px){.block-container{padding-top:3.5rem}.stPlotlyChart{padding:2px}}
 
 [data-testid="stMetric"]{background:#1b2330;border:1px solid #334154;border-radius:14px;padding:16px}
 [data-testid="stMetricValue"]{color:#62e6c1}
@@ -34,11 +34,11 @@ def chart(fig): st.plotly_chart(style(fig),use_container_width=True)
 @st.cache_data
 def catalog(): return load_dataset()
 @st.cache_resource
-def model_results(): return fit_models(catalog())
+def model_results_v3(): return fit_models(catalog())
 @st.cache_data
-def retrieval_results(): return benchmark_retrieval(catalog())
+def retrieval_results_v3(): return benchmark_retrieval(catalog())
 @st.cache_data
-def diagnostic_results(): return regression_diagnostics(catalog(),model_results())
+def diagnostic_results_v3(): return regression_diagnostics(catalog(),model_results_v3())
 df=catalog()
 track_labels=dict(zip(df.track_id,df.track_name+' — '+df.artists))
 with st.sidebar:
@@ -52,13 +52,11 @@ with st.sidebar:
     st.markdown('FMA metadata · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)')
     st.caption('Defferrard, Benzi, Vandergheynst and Bresson (2017)')
 view=df[df.track_genre.isin(genres)] if genres else df
-st.caption('MUSIC INTELLIGENCE LAB   /   '+page.upper())
 st.title(page if page!='Overview' else 'Music, measured.')
 st.caption('Explore historical listening patterns in the Free Music Archive catalog. Independent research project.')
 if page=='Overview':
     if genres:
         st.info('Showing '+', '.join(genres)+'. Clear the genre selection to explore the full catalog.')
-    st.caption('8,000 licensed tracks · measured historical listens, not live streaming activity.')
     cols=st.columns(4)
     for col,label,value in zip(cols,['Tracks','Artists','Genres','Median listens'],[f'{len(view):,}',f'{view.artist_id.nunique():,}',str(view.track_genre.nunique()),f'{view.listens.median():,.0f}']):
         col.metric(label,value)
@@ -91,7 +89,7 @@ elif page=='Explore catalog':
         chart(px.imshow(corr,zmin=-1,zmax=1,color_continuous_scale='RdBu_r',aspect='auto'))
 elif page=='Model lab':
     st.write('Compare three trained regression models against a median baseline. Artists are disjoint across training, validation and testing.')
-    with st.spinner('Training and evaluating models…'): result=model_results()
+    with st.spinner('Training and evaluating models…'): result=model_results_v3()
     st.subheader('Validation leaderboard')
     st.dataframe(result['validation'].style.format({'MAE (log)':'{:.3f}','RMSE (log)':'{:.3f}','R² (log)':'{:.3f}'}),hide_index=True,use_container_width=True)
     st.caption('Selection uses validation MAE only. The selected model is refit on train + validation, then evaluated on the untouched test artists.')
@@ -100,7 +98,7 @@ elif page=='Model lab':
     for col,(name,value) in zip(cols,result['test'].items()): col.metric(name,f'{value:.3f}')
     st.caption('Split sizes (train / validation / test): '+' / '.join(map(str,result['split_sizes'])))
     st.caption('All metrics use log(1 + listens). These are historical associations, not forecasts or Spotify popularity scores.')
-    diag=diagnostic_results()
+    diag=diagnostic_results_v3()
     c1,c2,c3=st.columns(3)
     c1.metric('Held-out baseline MAE',f"{result['test_baseline']['MAE (log)']:.3f}")
     c2.metric('MAE reduction vs baseline',f"{result['test_improvement']:.1%}")
@@ -133,7 +131,7 @@ elif page=='Find similar tracks':
     st.divider()
     st.subheader('How well does retrieval work?')
     with st.spinner('Evaluating audio-based retrieval…'):
-        bench=retrieval_results()
+        bench=retrieval_results_v3()
     recalls=bench['metrics']
     chart(px.bar(recalls,x='Genre match @K',y='Method',orientation='h',color='Method',color_discrete_sequence=[COLORS[0],COLORS[1],'#758499'],labels={'Genre match @K':'Same-genre fraction in top 10'}).update_layout(showlegend=False,xaxis_tickformat='.0%'))
     st.dataframe(recalls.style.format({'Genre match @K':'{:.1%}','Hit rate @K':'{:.1%}'}),hide_index=True,use_container_width=True,column_config={'Genre match @K':'Genre match @10','Hit rate @K':'At least one match @10'})
@@ -144,7 +142,7 @@ elif page=='Ask the data':
     q=st.text_input('Ask a catalog question',placeholder='Which genre is most popular?')
     st.caption('Try: top tracks • top artists • dataset summary • audio feature correlation • median track length • prediction error')
     if q:
-        answer,table=assistant(q,view,model_results() if any(term in q.lower() for term in ('model','prediction','r squared','accuracy','performance')) else None)
+        answer,table=assistant(q,view,model_results_v3() if any(term in q.lower() for term in ('model','prediction','r squared','accuracy','performance')) else None)
         st.info(answer)
         if table is not None: st.dataframe(table,hide_index=True,use_container_width=True)
     st.caption('Local question routing (TF-IDF) and computed catalog statistics. No generative AI or external API.')
