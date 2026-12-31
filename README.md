@@ -1,5 +1,5 @@
 # Music Intelligence Lab
-**Music data science · supervised learning · content-based recommendations · local NLP**
+[Live dashboard](https://rohan-music-intelligence.streamlit.app/) · Music data science, regression, recommendations and NLP
 
 An independent, reproducible analytics application for investigating historical listening activity in a licensed music catalog. The original Spotify dashboard remains available on [archive/v1-original](https://github.com/ROHANVARMAA/spotify-music-intelligence-dashboard/tree/archive/v1-original).
 
@@ -45,8 +45,8 @@ Dataset: Free Music Archive (FMA-small), derived from the official [FMA release]
 
 The legacy repository name refers to the original Spotify project. Spotify's [developer terms](https://developer.spotify.com/terms) restrict ML training with Spotify content; this upgrade uses independently licensed FMA data instead. Not affiliated with Spotify or FMA.
 
-## Free deployment
-The app is ready for [Streamlit Community Cloud](https://share.streamlit.io/): connect a GitHub account, select this repository, branch `main`, entry point `app.py`, and Python 3.12. No secrets are needed. A public demo requires an authorized hosting account.
+## Deployment
+The [public demo](https://rohan-music-intelligence.streamlit.app/) runs on Streamlit Community Cloud from `main` using `app.py` and Python 3.13. No API keys or paid services are required. The free instance may sleep after inactivity. Model metrics may vary slightly across dependency versions; the table above records the local evaluation.
 
 ## Repository layout
 - `app.py` — Streamlit dashboard
