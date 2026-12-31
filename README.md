@@ -1,10 +1,10 @@
 # Music Intelligence Lab
-[Live dashboard](https://rohan-music-intelligence.streamlit.app/) · Music data science, regression, recommendations and NLP
+**[Open the live dashboard](https://rohan-music-intelligence.streamlit.app/)** · Python · Streamlit · scikit-learn · Plotly
 
 An independent, reproducible analytics application for investigating historical listening activity in a licensed music catalog. The original Spotify dashboard remains available on [archive/v1-original](https://github.com/ROHANVARMAA/spotify-music-intelligence-dashboard/tree/archive/v1-original).
 
 ## What you can do
-- Explore 8,000 tracks, 2,309 artists and 8 genres with filterable statistics, interactive charts and CSV exports.
+- Explore 8,000 tracks, 2,309 artists and 8 genres with interactive charts, paginated search, genre filters and attributed CSV exports.
 - Compare a baseline and three regression models, inspect held-out residuals and genre-level errors, and estimate historical listen counts from audio descriptors and genre.
 - Discover similar tracks and compare audio-feature retrieval methods against a random baseline.
 - Ask catalog questions in natural language using TF-IDF retrieval and computed summaries.
