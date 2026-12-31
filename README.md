@@ -5,8 +5,8 @@ An independent, reproducible analytics application for investigating historical 
 
 ## What you can do
 - Explore 8,000 tracks, 2,309 artists and 8 genres with filterable statistics, interactive charts and CSV exports.
-- Compare a baseline and three regression models, inspect held-out predictions, and estimate historical listen counts from audio descriptors and genre.
-- Discover similar tracks with standardized nearest-neighbor distance.
+- Compare a baseline and three regression models, inspect held-out residuals and genre-level errors, and estimate historical listen counts from audio descriptors and genre.
+- Discover similar tracks and compare audio-feature retrieval methods against a random baseline.
 - Ask catalog questions in natural language using TF-IDF retrieval and computed summaries.
 - Download filtered data with the FMA source, attribution, license and transformation details included in the CSV.
 
@@ -25,6 +25,7 @@ The bundled compressed dataset is ready to use. The **Model lab** trains models 
 ```bash
 pip install -r requirements-dev.txt
 python train_model.py
+python evaluation.py
 pytest -q
 ```
 
@@ -37,7 +38,19 @@ Target: `log(1 + historical FMA listens)`. Features: duration, six independently
 | Random forest | 0.584 | 0.769 | 0.355 |
 | Median baseline | 0.762 | 0.959 | -0.005 |
 
-**Held-out ridge regression:** MAE 0.584, RMSE 0.757, R² 0.319 (log scale). These are measured results from the supplied catalog using scikit-learn 1.8.0. They are not classification accuracy percentages. Historical exposure, release age and platform curation are not controlled; these estimates are not forecasts or causal claims. Recommendations are content-based, not personalized; no user-interaction relevance benchmark is available. The assistant is a bounded retrieval-based NLP system, not a generative LLM.
+**Held-out ridge regression:** MAE 0.584, RMSE 0.757, R² 0.319 (log scale). The held-out median baseline MAE is 0.732, a 20.2% reduction in MAE. The artist-clustered 95% bootstrap interval for ridge MAE is 0.533–0.648 (500 bootstrap resamples). The dashboard also shows residuals and genre-specific error. These results were measured using scikit-learn 1.8.0. They are not classification accuracy percentages. Historical exposure, release age and platform curation are not controlled; estimates are not forecasts or causal claims.
+
+## Recommendation benchmark
+
+Compare top-10 retrieval with standardized audio descriptors (genre excluded). The reference catalog contains 6,289 tracks; 1,711 queries come from unseen artists. Scaling is fitted on the reference catalog only.
+
+| Retrieval method | Genre match @10 | At least one genre match @10 |
+|---|---:|---:|
+| Euclidean neighbors | 24.7% | 78.6% |
+| Cosine neighbors | 23.0% | 76.9% |
+| Random baseline | 12.2% | 72.9% |
+
+Genre match @10 is the fraction of retrieved tracks sharing the query genre, averaged across queries. It is a coarse proxy for musical similarity, not a measure of listener satisfaction or personalized recommendation accuracy. The assistant uses TF-IDF intent retrieval rather than a generative LLM.
 
 ## Data and attribution
 
@@ -52,6 +65,7 @@ The [public demo](https://rohan-music-intelligence.streamlit.app/) runs on Strea
 - `app.py` — Streamlit dashboard
 - `train_model.py` — preprocessing, group splits, regression and evaluation
 - `intelligence.py` — nearest-neighbor retrieval and NLP analytics
+- `evaluation.py` — held-out baseline comparison, artist-clustered uncertainty, genre error diagnostics and retrieval benchmark
 - `prepare_data.py` — reproducible source metadata transformation
 - `feature_importance.py` — held-out permutation importance
 - `data/` — attributed dataset

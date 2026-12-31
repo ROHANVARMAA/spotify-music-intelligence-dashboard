@@ -67,8 +67,12 @@ def fit_models(df):
     combined=np.concatenate([train,val])
     model.fit(X.iloc[combined],y.iloc[combined])
     test_pred=np.maximum(model.predict(X.iloc[test]),0)
+    baseline = make_model(DummyRegressor(strategy='median')).fit(X.iloc[combined],y.iloc[combined])
+    baseline_metrics = metrics(y.iloc[test],baseline.predict(X.iloc[test]))
+    heldout = metrics(y.iloc[test],test_pred)
+    improvement = 1 - heldout['MAE (log)']/baseline_metrics['MAE (log)']
     return {'model':model,'winner':winner,'validation':table,
-            'test':metrics(y.iloc[test],test_pred),'split_sizes':[len(train),len(val),len(test)],
+            'test':heldout,'test_baseline':baseline_metrics,'test_improvement':improvement,'split_sizes':[len(train),len(val),len(test)],
             'test_actual':y.iloc[test].to_numpy(),'test_predictions':test_pred}
 
 def predict_listens(model, track):
