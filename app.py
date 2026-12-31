@@ -27,6 +27,8 @@ st.markdown("""<style>
 [data-testid="stPlotlyChart"]{background:#141b24;border:1px solid #29323e;border-radius:12px;padding:10px 9px}
 [data-testid="stButton"] button,[data-testid="stDownloadButton"] button{border-radius:8px;min-height:44px;font-weight:700;font-size:.88rem;transition:border-color .15s,background .15s}
 [data-testid="stButton"] button:hover,[data-testid="stDownloadButton"] button:hover{border-color:#b5f4d1}
+[data-testid="stButton"] button[kind="primary"],[data-testid="stButton"] button[kind="primary"] p{color:#12271e!important}
+[data-testid="stButton"] button[kind="primary"]:hover{background:#d0f8df;color:#12271e}
 [data-testid="stButton"] button:focus-visible,[data-testid="stDownloadButton"] button:focus-visible{outline:2px solid #b5f4d1;outline-offset:3px}
 [data-testid="stCaptionContainer"]{line-height:1.55}
 [data-testid="stTabs"] button{font-size:.9rem;font-weight:700;padding:.75rem .85rem}
@@ -137,7 +139,7 @@ if page == "Overview":
     with left:
         st.subheader("Listening distribution")
         chart(px.histogram(view.assign(log_listens=np.log1p(view.listens)), x="log_listens", nbins=35,
-            color_discrete_sequence=[ACCENT], labels={"log_listens":"log(1 + historical listens)","count":"Tracks"}))
+            color_discrete_sequence=[ACCENT], labels={"log_listens":"log(1 + historical listens)"}).update_layout(yaxis_title="Tracks"))
     with right:
         st.subheader("Median listens by genre")
         g = view.groupby("track_genre").listens.agg(["median","count"]).reset_index().sort_values("median")
