@@ -1,5 +1,10 @@
 __pycache__/
+.pytest_cache/
 .venv/
 *.py[cod]
+dataset.csv
 spotify_model.pkl
 feature_importance.png
+fma_metadata/
+fma_metadata.zip
+.env

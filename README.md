@@ -1,53 +1,58 @@
-# Spotify Music Intelligence Dashboard
+# Music Intelligence Lab
+**Music data science · supervised learning · content-based recommendations · local NLP**
 
-A Python and Streamlit project for exploring track popularity, genres, artists, and audio features, with a random forest regression model for estimating track popularity.
+An independent, reproducible analytics application for investigating historical listening activity in a licensed music catalog. The original Spotify dashboard remains available on [archive/v1-original](https://github.com/ROHANVARMAA/spotify-music-intelligence-dashboard/tree/archive/v1-original).
 
-## Features
-
-- Track, artist, and genre summaries
-- Popularity distributions and genre and artist comparisons
-- Interactive audio-feature visualizations and genre exploration
-- Popularity prediction using seven audio features
-- Held-out R² and mean absolute error (MAE), plus model feature importance
-
-## Project structure
-
-| File | Purpose |
-| --- | --- |
-| `app.py` | Interactive Streamlit dashboard |
-| `train_model.py` | Dataset loading, random forest training, and evaluation |
-| `feature_importance.py` | Export a feature importance chart |
-| `requirements.txt` | Python dependencies |
-
-## Dataset
-
-The dataset is **not included in this repository**. To run the dashboard, supply a CSV named `dataset.csv` in the repository root with the following columns:
-
-- `track_name`, `artists`, `track_genre`, `popularity`
-- `danceability`, `energy`, `valence`, `tempo`, `acousticness`, `speechiness`, `liveness`
-
-The training script requires numeric, non-missing model features and popularity values. Use a dataset you have permission to download and use.
+## What you can do
+- Explore 8,000 tracks, 2,309 artists and 8 genres with filterable statistics, interactive charts and CSV exports.
+- Compare a baseline and three regression models, inspect held-out predictions, and estimate historical listen counts from audio descriptors and genre.
+- Discover similar tracks with standardized nearest-neighbor distance.
+- Ask catalog questions in natural language using a local TF-IDF NLP assistant that computes answers from the data rather than generating unsupported claims.
+- Optionally inspect your own permitted Spotify metadata CSV descriptively, separate from any ML.
 
 ## Run locally
-
-Requires Python 3.10 or newer.
+Python 3.11 or 3.12 recommended. No API tokens or paid services are required.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-On Windows, activate with `.venv\Scripts\activate`. On first launch, the app trains and saves `spotify_model.pkl`; later launches reuse the saved model. When replacing the dataset, retrain the model before running the dashboard.
+The bundled compressed dataset is ready to use. The **Model lab** trains models on demand and caches the evaluation.
 
-To train separately and export a feature importance plot:
+## Reproducible evaluation
 
 ```bash
+pip install -r requirements-dev.txt
 python train_model.py
-python feature_importance.py
+pytest -q
 ```
 
-## Method and limitations
+Target: `log(1 + historical FMA listens)`. Features: duration, six independently extracted audio descriptors, top-level genre. Artist-disjoint train/validation/test partition counts: **4,531 / 1,758 / 1,711 tracks**. Preprocessing is fitted on training data; model selection uses validation MAE; the winner is refitted on train + validation and tested on unseen artists.
 
-A random forest regressor uses an 80/20 train-test split with a fixed random seed. The model estimates popularity from audio characteristics, which do not capture all factors influencing listener behavior. Performance depends on the dataset; no benchmark score is reported here because the original dataset is not included.
+| Model | Validation MAE ↓ | Validation RMSE ↓ | Validation R² ↑ |
+|---|---:|---:|---:|
+| Ridge regression | 0.578 | 0.764 | 0.363 |
+| Histogram gradient boosting | 0.583 | 0.773 | 0.347 |
+| Random forest | 0.584 | 0.769 | 0.355 |
+| Median baseline | 0.762 | 0.959 | -0.005 |
+
+**Held-out ridge regression:** MAE 0.584, RMSE 0.757, R² 0.319 (log scale). These are measured results from the supplied catalog using scikit-learn 1.8.0. They are not classification accuracy percentages. Historical exposure, release age and platform curation are not controlled; these estimates are not forecasts or causal claims. Recommendations are content-based, not personalized; no user-interaction relevance benchmark is available. The assistant is a bounded retrieval-based NLP system, not a generative LLM.
+
+## Data and attribution
+
+Dataset: Free Music Archive (FMA-small), derived from the official [FMA release](https://github.com/mdeff/fma), metadata distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [data documentation](data/README.md) for citation, source and transformations. No audio files, lyrics, Echo Nest data or Spotify content are redistributed or used for training.
+
+The legacy repository name refers to the original Spotify project. Spotify's [developer terms](https://developer.spotify.com/terms) restrict ML training with Spotify content; this upgrade uses independently licensed FMA data instead. Not affiliated with Spotify or FMA.
+
+## Free deployment
+The app is ready for [Streamlit Community Cloud](https://share.streamlit.io/): connect a GitHub account, select this repository, branch `main`, entry point `app.py`, and Python 3.12. No secrets are needed. A public demo requires an authorized hosting account.
+
+## Repository layout
+- `app.py` — Streamlit dashboard
+- `train_model.py` — preprocessing, group splits, regression and evaluation
+- `intelligence.py` — nearest-neighbor retrieval and NLP analytics
+- `prepare_data.py` — reproducible source metadata transformation
+- `feature_importance.py` — held-out permutation importance
+- `data/` — attributed dataset
+- `tests/` — data, ML, recommender, assistant and dashboard smoke tests

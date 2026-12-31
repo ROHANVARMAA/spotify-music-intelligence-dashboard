@@ -1,77 +1,80 @@
-"""Train and evaluate the Spotify popularity model."""
-
+"""Artist-disjoint evaluation for historical FMA listen count, on log1p scale."""
 from pathlib import Path
-
-import joblib
+import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import mean_absolute_error, r2_score
-from sklearn.model_selection import train_test_split
+from sklearn.compose import ColumnTransformer
+from sklearn.dummy import DummyRegressor
+from sklearn.ensemble import RandomForestRegressor, HistGradientBoostingRegressor
+from sklearn.linear_model import Ridge
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+from sklearn.model_selection import GroupShuffleSplit
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 BASE_DIR = Path(__file__).resolve().parent
-DATASET_PATH = BASE_DIR / "dataset.csv"
-MODEL_PATH = BASE_DIR / "spotify_model.pkl"
-FEATURES = [
-    "danceability",
-    "energy",
-    "valence",
-    "tempo",
-    "acousticness",
-    "speechiness",
-    "liveness",
-]
-TARGET = "popularity"
+DATASET_PATH = BASE_DIR/'data/fma_small.csv.gz'
+FEATURES = ['duration_seconds','spectral_centroid','spectral_bandwidth','spectral_rolloff','zero_crossing_rate','mfcc_1','mfcc_2']
+TARGET = 'listens'
+CATEGORICAL = ['track_genre']
+REQUIRED = ['track_id','track_name','artists','artist_id',*CATEGORICAL,*FEATURES,TARGET]
 
-
-def load_dataset(path: Path = DATASET_PATH) -> pd.DataFrame:
-    """Load the CSV and check that all columns used by the model exist."""
+def load_dataset(path=DATASET_PATH):
     df = pd.read_csv(path)
-    required = FEATURES + [TARGET]
-    missing = sorted(set(required) - set(df.columns))
-    if missing:
-        raise ValueError(f"Dataset is missing required columns: {', '.join(missing)}")
-    if df[required].isna().any().any():
-        raise ValueError("Dataset has missing values in the model features or target.")
+    missing = set(REQUIRED)-set(df)
+    if missing: raise ValueError(f'Missing columns: {sorted(missing)}')
+    df = df[REQUIRED].copy()
+    for col in FEATURES+[TARGET]: df[col] = pd.to_numeric(df[col],errors='coerce')
+    df = df.replace([np.inf,-np.inf],np.nan).dropna().drop_duplicates('track_id')
+    df = df[(df[TARGET]>=0)&(df.duration_seconds>0)].reset_index(drop=True)
+    if len(df)<30 or df.artist_id.nunique()<6: raise ValueError('At least 30 valid tracks and six artists required.')
     return df
 
+def split_data(df):
+    first = GroupShuffleSplit(n_splits=1,test_size=.2,random_state=42)
+    rest,test = next(first.split(df,groups=df.artist_id))
+    second = GroupShuffleSplit(n_splits=1,test_size=.25,random_state=43)
+    tr,va = next(second.split(df.iloc[rest],groups=df.iloc[rest].artist_id))
+    return rest[tr],rest[va],test
 
-def evaluate_model(model, df: pd.DataFrame) -> tuple[float, float]:
-    """Evaluate on the same held-out split used during training."""
-    X_train, X_test, y_train, y_test = train_test_split(
-        df[FEATURES], df[TARGET], test_size=0.2, random_state=42
-    )
-    # Refit a supplied model only when it has not already been fitted.
-    if not hasattr(model, "estimators_"):
-        model.fit(X_train, y_train)
-    predictions = model.predict(X_test)
-    return r2_score(y_test, predictions), mean_absolute_error(y_test, predictions)
+def make_model(est):
+    prep = ColumnTransformer([('numeric',StandardScaler(),FEATURES),
+                              ('genre',OneHotEncoder(handle_unknown='ignore',sparse_output=False),CATEGORICAL)])
+    return Pipeline([('features',prep),('model',est)])
 
+def metrics(actual,pred):
+    pred=np.maximum(pred,0)
+    return {'MAE (log)':mean_absolute_error(actual,pred),
+            'RMSE (log)':np.sqrt(mean_squared_error(actual,pred)),
+            'R² (log)':r2_score(actual,pred)}
 
-def train_and_save_model(
-    dataset_path: Path = DATASET_PATH, model_path: Path = MODEL_PATH
-) -> tuple[RandomForestRegressor, float, float]:
-    """Train the model, save it beside the app, and return holdout metrics."""
-    df = load_dataset(dataset_path)
-    X_train, X_test, y_train, y_test = train_test_split(
-        df[FEATURES], df[TARGET], test_size=0.2, random_state=42
-    )
-    model = RandomForestRegressor(n_estimators=100, random_state=42, n_jobs=-1)
-    model.fit(X_train, y_train)
-    predictions = model.predict(X_test)
-    r2 = r2_score(y_test, predictions)
-    mae = mean_absolute_error(y_test, predictions)
+def fit_models(df):
+    train,val,test=split_data(df)
+    X=df[FEATURES+CATEGORICAL]; y=np.log1p(df[TARGET])
+    estimators={
+        'Median baseline':DummyRegressor(strategy='median'),
+        'Ridge regression':Ridge(alpha=10),
+        'Random forest':RandomForestRegressor(n_estimators=100,min_samples_leaf=8,random_state=42,n_jobs=2),
+        'Histogram gradient boosting':HistGradientBoostingRegressor(max_iter=120,max_leaf_nodes=15,l2_regularization=1,random_state=42),
+    }
+    validation=[]; fitted={}
+    for name,est in estimators.items():
+        model=make_model(est).fit(X.iloc[train],y.iloc[train])
+        fitted[name]=model
+        validation.append({'Model':name,**metrics(y.iloc[val],model.predict(X.iloc[val]))})
+    table=pd.DataFrame(validation).sort_values('MAE (log)').reset_index(drop=True)
+    winner=table.iloc[0]['Model']
+    model=fitted[winner]
+    combined=np.concatenate([train,val])
+    model.fit(X.iloc[combined],y.iloc[combined])
+    test_pred=np.maximum(model.predict(X.iloc[test]),0)
+    return {'model':model,'winner':winner,'validation':table,
+            'test':metrics(y.iloc[test],test_pred),'split_sizes':[len(train),len(val),len(test)],
+            'test_actual':y.iloc[test].to_numpy(),'test_predictions':test_pred}
 
-    model_path.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump(model, model_path)
-    return model, r2, mae
+def predict_listens(model, track):
+    return float(np.expm1(np.clip(model.predict(track[FEATURES+CATEGORICAL])[0],0,20)))
 
-
-def main() -> None:
-    model, r2, mae = train_and_save_model()
-    print(f"R2 Score: {r2:.3f}")
-    print(f"MAE: {mae:.3f}")
-    print(f"Model saved to {MODEL_PATH}")
-
-
-if __name__ == "__main__":
-    main()
+if __name__=='__main__':
+    df=load_dataset(); result=fit_models(df)
+    print(result['validation'].to_string(index=False)); print('Winner:',result['winner'])
+    print('Held-out test:',result['test']); print('Split sizes:',result['split_sizes'])
