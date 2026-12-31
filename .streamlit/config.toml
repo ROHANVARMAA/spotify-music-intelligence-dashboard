@@ -1,7 +1,30 @@
+[server]
+enableStaticServing = true
+
 [theme]
 base = "dark"
-primaryColor = "#a7f3ca"
-backgroundColor = "#0e1520"
-secondaryBackgroundColor = "#151e2a"
-textColor = "#eaf1ff"
-font = "sans serif"
+primaryColor = "#b5f4d1"
+backgroundColor = "#0c1119"
+secondaryBackgroundColor = "#141b24"
+textColor = "#edf0f5"
+borderColor = "#29323e"
+showWidgetBorder = true
+baseRadius = "0.55rem"
+font = "Inter, sans-serif"
+headingFont = "Inter, sans-serif"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/inter-regular.woff2"
+weight = "400"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/inter-bold.woff2"
+weight = "700"
+style = "normal"
+
+[theme.sidebar]
+backgroundColor = "#111821"
+secondaryBackgroundColor = "#18212c"

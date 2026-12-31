@@ -11,38 +11,49 @@ from evaluation import benchmark_retrieval, regression_diagnostics
 
 st.set_page_config(page_title="Music Intelligence Lab", page_icon="🎧", layout="wide")
 st.markdown("""<style>
-:root{--ink:#eaf1ff;--muted:#a9b7ca;--edge:#2b3546;--panel:#151c28;--accent:#a7f3ca}
-.block-container{max-width:1500px;padding:3.85rem 3.4rem 4rem}
-[data-testid="stSidebar"]{border-right:1px solid #273143}
-[data-testid="stSidebar"] [data-testid="stRadio"] label{padding:.55rem .55rem;border-radius:9px;transition:background .15s}
-[data-testid="stSidebar"] [data-testid="stRadio"] label:hover{background:#222e3e}
-[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked){background:#263b39;border-left:3px solid #a7f3ca}
-[data-testid="stMetric"]{min-height:116px;background:linear-gradient(140deg,#182333,#151c28);border:1px solid #303c4e;border-radius:14px;padding:16px 20px}
-[data-testid="stMetricLabel"]{color:#b4c1d4}
-[data-testid="stMetricValue"]{color:#a7f3ca;letter-spacing:-.04em}
-[data-testid="stDataFrame"]{border:1px solid #303c4e;border-radius:10px;overflow:hidden}
-[data-testid="stPlotlyChart"]{background:#151c28;border:1px solid #2b3546;border-radius:14px;padding:9px}
-[data-testid="stButton"] button,[data-testid="stDownloadButton"] button{border-radius:10px;min-height:44px;font-weight:600}
-[data-testid="stButton"] button:hover,[data-testid="stDownloadButton"] button:hover{border-color:#a7f3ca}
-[data-testid="stCaptionContainer"]{line-height:1.5}
-[data-testid="stTabs"] button{font-size:.98rem;font-weight:600;padding:.7rem}
+:root{--ink:#edf0f5;--muted:#a4afbe;--edge:#29323e;--panel:#141b24;--accent:#b5f4d1}
+[data-testid="stAppViewContainer"]{background:#0c1119}
+[data-testid="stHeader"]{background:#0c1119}
+.block-container{max-width:1480px;padding:3.25rem 3rem 4rem}
+[data-testid="stSidebar"]{border-right:1px solid #26303b}
+[data-testid="stSidebar"] [data-testid="stRadio"] label{padding:.52rem .65rem;border-radius:7px;transition:background .15s;min-height:40px}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover{background:#202b35}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked){background:#20352e;border-left:3px solid #b5f4d1}
+[data-testid="stSidebar"] hr{margin:1.1rem 0;border-color:#29323e}
+[data-testid="stMetric"]{min-height:114px;background:#141b24;border:1px solid #29323e;border-radius:12px;padding:16px 18px;gap:7px}
+[data-testid="stMetricLabel"]{color:#a4afbe;font-weight:400;font-size:.83rem}
+[data-testid="stMetricValue"]{color:#edf0f5;font-size:clamp(25px,2.45vw,36px);font-weight:700;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+[data-testid="stDataFrame"]{border:1px solid #29323e;border-radius:10px;overflow:hidden}
+[data-testid="stPlotlyChart"]{background:#141b24;border:1px solid #29323e;border-radius:12px;padding:10px 9px}
+[data-testid="stButton"] button,[data-testid="stDownloadButton"] button{border-radius:8px;min-height:44px;font-weight:700;font-size:.88rem;transition:border-color .15s,background .15s}
+[data-testid="stButton"] button:hover,[data-testid="stDownloadButton"] button:hover{border-color:#b5f4d1}
+[data-testid="stButton"] button:focus-visible,[data-testid="stDownloadButton"] button:focus-visible{outline:2px solid #b5f4d1;outline-offset:3px}
+[data-testid="stCaptionContainer"]{line-height:1.55}
+[data-testid="stTabs"] button{font-size:.9rem;font-weight:700;padding:.75rem .85rem}
 h1,h2,h3{letter-spacing:-.035em}
-.hero{padding:30px 30px 27px;border:1px solid #34485a;border-radius:19px;background:radial-gradient(ellipse at 95% 0%,#213d41 0%,transparent 65%),linear-gradient(115deg,#202c40,#111925 76%);margin-bottom:8px}
-.hero .kicker{font-size:11px;font-weight:750;letter-spacing:.14em;color:#a7f3ca;margin:0 0 12px}
-.hero h1{font-size:clamp(30px,4.2vw,52px);line-height:1.04;letter-spacing:-.045em;margin:0 0 13px;font-weight:720;color:#f1f6ff}
-.hero p{font-size:15px;line-height:1.6;color:#b9c7db;margin:0;max-width:680px}
-.pagehead{padding:4px 0 10px}
-.pagehead h1{font-size:clamp(27px,3.2vw,40px);margin:0 0 8px;color:#f0f5fc;font-weight:700}
-.pagehead p{margin:0;color:#a9b7ca;font-size:15px;line-height:1.55}
-.navbrand{font-size:21px;letter-spacing:-.04em;line-height:1.12;font-weight:750;color:#eef5ff;margin-bottom:5px}
-.navbrand span{color:#a7f3ca}
-.navsub{font-size:12px;color:#a9b7ca;margin-bottom:18px}
-@media(max-width:900px){.block-container{padding-left:1.4rem;padding-right:1.4rem}.hero{padding:24px}.hero p{font-size:14px}}
-@media(max-width:600px){.block-container{padding:3.4rem 1rem 3rem}.hero{padding:22px 18px}[data-testid="stMetric"]{min-height:90px;padding:12px}[data-testid="stPlotlyChart"]{padding:1px}}
+[data-testid="stMarkdownContainer"] h3{font-size:1.13rem;font-weight:700;padding:.45rem 0 .25rem}
+.hero{position:relative;overflow:hidden;padding:30px 32px;border:1px solid #334740;border-radius:16px;background:radial-gradient(ellipse at 96% 0%,#24463c 0%,transparent 58%),linear-gradient(110deg,#19242d,#131c25 70%);margin-bottom:2px}
+.hero .kicker{font-size:12px;font-weight:700;color:#b5f4d1;margin:0 0 14px;letter-spacing:.035em}
+.hero h1{font-size:clamp(30px,3.3vw,49px);line-height:1.12;letter-spacing:-.045em;margin:0 0 12px;font-weight:700;color:#f4f7f8;max-width:760px}
+.hero p{font-size:15px;line-height:1.65;color:#b6c4cc;margin:0;max-width:660px}
+.pagehead{padding:7px 0 12px;border-bottom:1px solid #29323e;margin-bottom:5px}
+.pagehead h1{font-size:clamp(28px,3vw,39px);margin:0 0 8px;color:#f0f4f7;font-weight:700;line-height:1.16}
+.pagehead p{margin:0;color:#a4afbe;font-size:15px;line-height:1.6;max-width:795px}
+.navbrand{display:flex;align-items:center;gap:10px;font-size:17px;letter-spacing:-.04em;line-height:1.18;font-weight:700;color:#f3f6f7;margin-bottom:7px}
+.brandmark{display:flex;align-items:center;justify-content:center;gap:3px;width:32px;height:32px;border-radius:8px;background:#b5f4d1;flex-shrink:0}
+.brandmark i{display:block;width:3px;background:#17372b;border-radius:4px}
+.brandmark i:nth-child(1){height:10px}.brandmark i:nth-child(2){height:18px}.brandmark i:nth-child(3){height:14px}.brandmark i:nth-child(4){height:7px}
+.navsub{font-size:12px;line-height:1.5;color:#a4afbe;margin:0 0 16px}
+.sectionintro{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px;border-bottom:1px solid #29323e;padding:8px 0 10px;margin:8px 0 3px}
+.sectionintro h2{font-weight:700;font-size:18px;margin:0;padding:0;color:#edf0f5;letter-spacing:-.03em}
+.sectionintro p{font-size:12px;color:#a4afbe;margin:0}
+@media(max-width:1000px){.block-container{padding-left:1.6rem;padding-right:1.6rem}.hero{padding:24px}}
+@media(max-width:600px){.block-container{padding:3.3rem 1rem 3rem}.hero{padding:23px 18px}.hero p{font-size:14px}[data-testid="stMetric"]{min-height:90px;padding:12px}[data-testid="stPlotlyChart"]{padding:1px}.sectionintro{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>""", unsafe_allow_html=True)
 
-ACCENT = "#a7f3ca"
-COLORS = ["#a7f3ca","#a993f1","#f1bb80","#78aee8","#efa1bd","#8ea6cc","#b8d984","#f3d880"]
+ACCENT = "#b5f4d1"
+COLORS = ["#b5f4d1","#b5a2ee","#edb77e","#87b5e7","#e9a1be","#8eacc6","#bfd78c","#edce85"]
 PAGES = ["Overview", "Explore catalog", "Model lab", "Find similar tracks", "Ask the data", "Data & methodology"]
 FEATURE_NAMES = { "duration_seconds":"Duration (s)", "spectral_centroid":"Spectral centroid", "spectral_bandwidth":"Spectral bandwidth", "spectral_rolloff":"Spectral rolloff", "zero_crossing_rate":"Zero crossing rate", "mfcc_1":"MFCC 1", "mfcc_2":"MFCC 2" }
 
@@ -71,10 +82,10 @@ def chart(fig, height=330):
     fig.update_layout(
         template="plotly_dark", height=height, paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)", margin=dict(l=16,r=16,t=22,b=18),
-        font=dict(color="#dce7f7",size=12), legend_title=None,
-        hoverlabel=dict(bgcolor="#26354a",font_color="#eaf1ff"),
-        xaxis=dict(gridcolor="#2b3546",zerolinecolor="#35445b"),
-        yaxis=dict(gridcolor="#2b3546",zerolinecolor="#35445b"),
+        font=dict(family="Inter, Arial, sans-serif",color="#c7d0dc",size=12), legend_title=None,
+        hoverlabel=dict(bgcolor="#26352f",font_color="#edf0f5",font_family="Inter, Arial, sans-serif"),
+        xaxis=dict(gridcolor="#2a343f",zerolinecolor="#394755"),
+        yaxis=dict(gridcolor="#2a343f",zerolinecolor="#394755"),
     )
     st.plotly_chart(fig, use_container_width=True, config={"displaylogo":False})
 
@@ -96,7 +107,7 @@ def table(data, **kwargs):
 
 
 with st.sidebar:
-    st.markdown('<div class="navbrand">Music Intelligence <span>Lab</span></div><div class="navsub">Free Music Archive · research dataset</div>', unsafe_allow_html=True)
+    st.markdown('<div class="navbrand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Music Intelligence Lab</div><div class="navsub">Free Music Archive · research catalog</div>', unsafe_allow_html=True)
     page = st.radio("Navigate", PAGES, key="page", label_visibility="collapsed")
     st.divider()
     genres = st.multiselect("Genre filter", sorted(df.track_genre.unique()), key="genre_filter")
@@ -110,14 +121,14 @@ with st.sidebar:
 view = df[df.track_genre.isin(genres)] if genres else df
 
 if page == "Overview":
-    st.markdown("""<div class="hero"><div class="kicker">MUSIC INTELLIGENCE LAB · FMA RESEARCH CATALOG</div>
-    <h1>Music data, made meaningful.</h1><p>Explore historical listening patterns, compare machine learning models,
-    and find similar tracks using independent audio descriptors.</p></div>""", unsafe_allow_html=True)
+    st.markdown("""<div class="hero"><div class="kicker">Music Intelligence Lab</div>
+    <h1>Music analytics &amp; discovery</h1><p>Explore how tracks are heard, evaluate machine learning models, and discover audio-based similarities across the Free Music Archive catalog.</p></div>""", unsafe_allow_html=True)
     actions = st.columns(3)
     for col, label, dest in zip(actions, ["Explore the catalog","Compare ML models","Find similar tracks"], ["Explore catalog","Model lab","Find similar tracks"]):
-        col.button(label, on_click=go_to, args=(dest,), use_container_width=True)
+        col.button(label, on_click=go_to, args=(dest,), use_container_width=True, type="primary" if dest=="Explore catalog" else "secondary")
     if genres:
         st.info("Filtered to " + ", ".join(genres) + ".")
+    st.markdown('<div class="sectionintro"><h2>Catalog overview</h2><p>Historical FMA metadata</p></div>',unsafe_allow_html=True)
     cols = st.columns(4)
     for col, label, value in zip(cols, ["Tracks","Artists","Genres","Median listens"],
           [f"{len(view):,}",f"{view.artist_id.nunique():,}",str(view.track_genre.nunique()),f"{view.listens.median():,.0f}"]):
@@ -126,18 +137,18 @@ if page == "Overview":
     with left:
         st.subheader("Listening distribution")
         chart(px.histogram(view.assign(log_listens=np.log1p(view.listens)), x="log_listens", nbins=35,
-            color_discrete_sequence=[ACCENT], labels={"log_listens":"log(1 + historical listens)"}))
+            color_discrete_sequence=[ACCENT], labels={"log_listens":"log(1 + historical listens)","count":"Tracks"}))
     with right:
         st.subheader("Median listens by genre")
         g = view.groupby("track_genre").listens.agg(["median","count"]).reset_index().sort_values("median")
         chart(px.bar(g, x="median",y="track_genre",orientation="h",color="track_genre",
-            color_discrete_map=GENRE_COLORS,hover_data=["count"],labels={"track_genre":"Genre","median":"Median listens"}).update_layout(showlegend=False))
-    st.subheader("Catalog highlights")
+            color_discrete_map=GENRE_COLORS,hover_data=["count"],labels={"track_genre":"Genre","median":"Median listens"}).update_layout(showlegend=False,yaxis_title=None))
+    st.markdown('<div class="sectionintro"><h2>Catalog highlights</h2></div>',unsafe_allow_html=True)
     a,b=st.columns([1.05,1])
     with a:
         st.markdown("**Most listened tracks**")
         top=view.nlargest(8,"listens")[["track_name","artists","track_genre","listens"]]
-        table(top,column_config={"track_name":"Track","artists":"Artist","track_genre":"Genre","listens":st.column_config.NumberColumn("Listens",format="%d")})
+        table(top,column_config={"track_name":"Track","artists":"Artist","track_genre":"Genre","listens":st.column_config.NumberColumn("Listens",format="localized")})
     with b:
         st.markdown("**Genre composition**")
         composition=view.groupby("track_genre").size().reset_index(name="tracks")
@@ -163,7 +174,7 @@ elif page == "Explore catalog":
         n=controls[2].selectbox("Page",range(1,total+1))
         shown=filtered.iloc[(n-1)*size:n*size]
         table(shown[["track_name","artists","track_genre","duration_seconds","listens"]],column_config={
-            "track_name":"Track","artists":"Artist","track_genre":"Genre","duration_seconds":st.column_config.NumberColumn("Duration (s)",format="%d"),"listens":st.column_config.NumberColumn("Historical listens",format="%d")})
+            "track_name":"Track","artists":"Artist","track_genre":"Genre","duration_seconds":st.column_config.NumberColumn("Duration (s)",format="localized"),"listens":st.column_config.NumberColumn("Historical listens",format="localized")})
         st.download_button("Export all matching tracks (CSV)",export_catalog(filtered),file_name="fma-catalog-selection.csv",mime="text/csv")
         st.caption("CSV includes source, attribution, license and transformation details.")
         st.subheader("Audio features and listening")

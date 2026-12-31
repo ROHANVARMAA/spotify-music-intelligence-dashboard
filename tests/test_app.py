@@ -32,3 +32,15 @@ def test_navigation_filters_and_pagination():
     page.set_value(2).run()
     assert not app.exception
     assert next(w for w in app.selectbox if w.label=='Page').value==2
+
+
+def test_bundled_typeface():
+    import tomllib
+    root = Path(__file__).resolve().parents[1]
+    config = tomllib.loads((root / ".streamlit/config.toml").read_text())
+    assert config["server"]["enableStaticServing"]
+    assert config["theme"]["font"].startswith("Inter")
+    for face in config["theme"]["fontFaces"]:
+        font = root / face["url"].removeprefix("app/")
+        assert font.read_bytes()[:4] == b"wOF2"
+    assert "SIL OPEN FONT LICENSE" in (root / "static/Inter-OFL.txt").read_text()
