@@ -1,11 +1,10 @@
 """Music Intelligence Lab: transparent music data science and ML."""
 import numpy as np
-import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 from train_model import load_dataset, fit_models, predict_listens, FEATURES
-from intelligence import recommend, assistant
+from intelligence import recommend, assistant, export_catalog
 
 st.set_page_config(page_title='Music Intelligence Lab',page_icon='🎧',layout='wide')
 st.markdown("""<style>
@@ -35,7 +34,8 @@ with st.sidebar:
     genres=st.multiselect('Genre filter',sorted(df.track_genre.unique()),default=[])
     st.caption('Filters apply to exploration and analytics, not model training.')
     st.divider()
-    st.caption('Free Music Archive • CC BY 4.0 metadata · historical snapshot')
+    st.markdown('FMA metadata · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)')
+    st.caption('Defferrard, Benzi, Vandergheynst and Bresson (2017)')
 view=df[df.track_genre.isin(genres)] if genres else df
 st.caption('MUSIC INTELLIGENCE LAB   /   '+page.upper())
 st.title(page if page!='Overview' else 'Discover the patterns behind music.')
@@ -61,7 +61,8 @@ elif page=='Explore catalog':
     filtered=view[view.track_name.str.contains(search,case=False,regex=False)|view.artists.str.contains(search,case=False,regex=False)] if search else view
     sort=st.selectbox('Sort by',['listens','track_name','duration_seconds'])
     st.dataframe(filtered.sort_values(sort,ascending=sort=='track_name')[['track_name','artists','track_genre','duration_seconds','listens']],use_container_width=True,hide_index=True)
-    st.download_button('Export filtered rows',filtered.to_csv(index=False),file_name='music-lab-selection.csv',mime='text/csv')
+    st.download_button('Export filtered rows (CSV)',export_catalog(filtered),file_name='fma-catalog-selection.csv',mime='text/csv')
+    st.caption('The CSV includes source, attribution, license and transformation information.')
     if not filtered.empty:
         st.subheader('Audio features and listening')
         feature=st.selectbox('Audio descriptor',FEATURES,index=1)
@@ -109,20 +110,8 @@ elif page=='Ask the data':
 else:
     st.subheader('Dataset & provenance')
     st.markdown('The bundled table is derived from **FMA-small**, an open research collection. Source: [Defferrard et al., FMA](https://github.com/mdeff/fma), metadata under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No audio, lyrics, Spotify API data, or Echo Nest features are included. Track counts refer to this historical subset, not Spotify.')
-    st.write('The original repository was preserved on archive/v1-original. The upgrade uses FMA because Spotify’s developer terms restrict ML training on Spotify content.')
-    st.markdown('**Optional Spotify CSV explorer (descriptive only)**')
-    st.caption('Upload a local CSV you have permission to analyze. This file is not sent to the learning models, recommender or assistant.')
-    upload=st.file_uploader('Spotify metadata CSV',type='csv')
-    if upload:
-        try:
-            supplied=pd.read_csv(upload)
-            needed={'track_name','artists','track_genre','popularity'}
-            if not needed.issubset(supplied): st.error('CSV must have track_name, artists, track_genre and popularity.')
-            else:
-                supplied['popularity']=pd.to_numeric(supplied.popularity,errors='coerce')
-                st.metric('Uploaded tracks',f'{len(supplied):,}')
-                st.dataframe(supplied[['track_name','artists','track_genre','popularity']].head(100),hide_index=True)
-                chart(px.bar(supplied.groupby('track_genre').popularity.median().nlargest(20).reset_index(),x='track_genre',y='popularity',color_discrete_sequence=[COLORS[0]]))
-        except Exception as e: st.error(f'Could not read CSV: {e}')
+    st.markdown('**Citation:** Michaël Defferrard, Kirell Benzi, Pierre Vandergheynst and Xavier Bresson. [FMA: A Dataset for Music Analysis](https://arxiv.org/abs/1612.01840), ISMIR 2017.')
+    st.write('The data was filtered to FMA-small, selected fields were joined by track ID, incomplete and invalid records were removed, and numeric values were rounded. Source information and the license are included with CSV exports.')
+    st.write('This dashboard uses only bundled FMA metadata, with no external music-service integration or visitor data uploads. It is independent and is not endorsed by Spotify or FMA.')
     st.subheader('Limitations')
     st.write('Historical listens depend on exposure, release age, platform curation and many factors absent from audio features. The model does not estimate causal effects, future demand or a Spotify popularity score.')

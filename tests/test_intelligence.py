@@ -34,3 +34,16 @@ def test_training(catalog):
     assert len(result['validation'])==4
     assert np.isfinite(list(result['test'].values())).all()
     assert predict_listens(result['model'],catalog.iloc[[0]])>=0
+
+
+def test_export_preserves_attribution(catalog):
+    from io import StringIO
+    import pandas as pd
+    from intelligence import export_catalog
+
+    result = pd.read_csv(StringIO(export_catalog(catalog.head(3))))
+    assert len(result) == 3
+    assert result['source'].eq('FMA-small').all()
+    assert result['license_url'].eq('https://creativecommons.org/licenses/by/4.0/').all()
+    assert result['attribution'].str.contains('Defferrard').all()
+    assert result['changes'].notna().all()

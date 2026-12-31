@@ -7,8 +7,8 @@ An independent, reproducible analytics application for investigating historical 
 - Explore 8,000 tracks, 2,309 artists and 8 genres with filterable statistics, interactive charts and CSV exports.
 - Compare a baseline and three regression models, inspect held-out predictions, and estimate historical listen counts from audio descriptors and genre.
 - Discover similar tracks with standardized nearest-neighbor distance.
-- Ask catalog questions in natural language using a local TF-IDF NLP assistant that computes answers from the data rather than generating unsupported claims.
-- Optionally inspect your own permitted Spotify metadata CSV descriptively, separate from any ML.
+- Ask catalog questions in natural language using TF-IDF retrieval and computed summaries.
+- Download filtered data with the FMA source, attribution, license and transformation details included in the CSV.
 
 ## Run locally
 Python 3.11 or 3.12 recommended. No API tokens or paid services are required.
@@ -43,7 +43,7 @@ Target: `log(1 + historical FMA listens)`. Features: duration, six independently
 
 Dataset: Free Music Archive (FMA-small), derived from the official [FMA release](https://github.com/mdeff/fma), metadata distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [data documentation](data/README.md) for citation, source and transformations. No audio files, lyrics, Echo Nest data or Spotify content are redistributed or used for training.
 
-The legacy repository name refers to the original Spotify project. Spotify's [developer terms](https://developer.spotify.com/terms) restrict ML training with Spotify content; this upgrade uses independently licensed FMA data instead. Not affiliated with Spotify or FMA.
+The repository name is retained for continuity with the original project and existing deployment. The application uses only the bundled FMA metadata; it does not integrate with Spotify, accept Spotify uploads, or use Spotify content for analytics or model training. This is an independent project, not affiliated with or endorsed by Spotify or FMA.
 
 ## Deployment
 The [public demo](https://rohan-music-intelligence.streamlit.app/) runs on Streamlit Community Cloud from `main` using `app.py` and Python 3.13. No API keys or paid services are required. The free instance may sleep after inactivity. Model metrics may vary slightly across dependency versions; the table above records the local evaluation.

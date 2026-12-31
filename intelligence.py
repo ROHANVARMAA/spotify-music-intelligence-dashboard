@@ -58,3 +58,14 @@ def assistant(question,df,result=None):
     if result:
         return f"The selected model is {result['winner']}; its artist-disjoint test MAE is {result['test']['MAE (log)']:.3f} on log1p listens.",None
     return 'Run the model evaluation page to view measured performance.',None
+
+
+def export_catalog(df):
+    """Return CSV with attribution retained alongside each selected record."""
+    return df.assign(
+        source='FMA-small',
+        attribution='Michaël Defferrard, Kirell Benzi, Pierre Vandergheynst, Xavier Bresson (2017)',
+        source_url='https://github.com/mdeff/fma',
+        license_url='https://creativecommons.org/licenses/by/4.0/',
+        changes='Selected fields, joined by track ID, cleaned, rounded, filtered for export',
+    ).to_csv(index=False)

@@ -15,3 +15,5 @@ python prepare_data.py path/to/fma_metadata
 ```
 
 The bundled file is licensed CC BY 4.0, with attribution to the above authors. Historical FMA listen counts are not Spotify popularity or streaming figures.
+
+CSV exports from the dashboard include the original FMA attribution, source URL, CC BY 4.0 license URL and a description of the transformations, along with the selected data rows.
